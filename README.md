@@ -4,6 +4,8 @@ Parametric OpenSCAD snap-on cover for the **M5Stack PaperMono-Lite (SKU C153-Lit
 
 The cover is fully reversible: it clips over the back while reading with the screen exposed, or over the front for carry/protection with the screen covered. It keeps the PaperMono-Lite's controls and USB-C accessible in either orientation.
 
+The v2 model has been tested with [OpenSCAD 2021.01](https://openscad.org/) and [OpenRSCAD 0.14.2](https://openrscad.com/), the fast OpenSCAD-compatible engine behind the [OpenRSCAD playground](https://openrscad.com/playground).
+
 ![PaperMono-Lite v2 exterior cover](v2/preview_closed.png)
 
 ## Project scope
@@ -133,11 +135,47 @@ openscad -o v2/paper_mono_lite_case.stl v2/paper_mono_lite_case.scad
 
 Or open `v2/paper_mono_lite_case.scad` in the OpenSCAD GUI and export the STL.
 
+OpenRSCAD 0.14.2 can also render the same model. In the [OpenRSCAD playground](https://openrscad.com/playground), load both `paper_mono_lite_case.scad` and `paper_mono_wordmark.scad` into the same project so the `include` resolves. With the OpenRSCAD desktop/CLI build, keep the two files together and run:
+
+```sh
+openrscad v2/paper_mono_lite_case.scad -o v2/paper_mono_lite_case.stl
+```
+
+## OpenRSCAD testing and image export
+
+The v2 model was rendered with the official OpenRSCAD 0.14.2 engine (the same WASM core used by the openrscad.com playground):
+
+- Render completed successfully with no diagnostics, warnings, or errors.
+- Mesh: `10,368` triangles, `5,186` vertices.
+- Bounding box: `64.8 × 104.8 × 11.55 mm`.
+- Volume: `15,436.01 mm³`, matching the OpenSCAD-generated STL (`15,436.01 mm³`).
+
+### Can image export be specified in SCAD?
+
+Not completely. The `.scad` language does not declare the output filename, format, or raster image size; those are export/CLI settings. OpenRSCAD's headless PNG export is controlled from the command line:
+
+```sh
+openrscad v2/paper_mono_lite_case.scad -o v2/preview_openrscad.png \
+  --imgsize 1200,900 --viewall
+```
+
+However, OpenRSCAD does honor **script-driven camera** variables in the `.scad` file, so the view angle and framing can be made repeatable:
+
+```scad
+$vpr = [60, 0, 30];              // camera rotation (Euler angles, degrees)
+$vpt = [32.4, 52.4, 5.8];        // view target (cover center)
+$vpd = 200;                       // camera distance
+$vpf = 45;                        // field of view (degrees)
+```
+
+When any `$vp*` viewport variable is set in the script, OpenRSCAD uses that camera for PNG export unless `--camera` overrides it. `--imgsize W,H` still controls pixel dimensions. For animation, `--animate N` exports numbered frames (`out00000.png`, …) while sweeping `$t`.
+
 ## Verification notes
 
 - Generated STL verified as one connected solid.
 - STL bounding box: `64.8 × 104.8 × 11.55 mm`.
 - Debossed wordmark strokes/counters, grip dimples, and functional Y-symmetry above the engraving layer were sampled successfully.
+- Tested with OpenRSCAD 0.14.2: rendered successfully with zero diagnostics/warnings, matching bounding box and volume (`15,436.01 mm³`) against the OpenSCAD STL.
 - Fit is derived from M5Stack's published dimensions and official device STL; a physical test print has not yet been performed.
 - Preview renders use a simplified device proxy for visualization only; the proxy is not included in the printable model.
 
@@ -159,5 +197,8 @@ Or open `v2/paper_mono_lite_case.scad` in the OpenSCAD GUI and export the STL.
 
 - [OpenSCAD](https://openscad.org/)
 - [OpenSCAD 2021.01 Linux AppImage used to generate the STL](https://files.openscad.org/OpenSCAD-2021.01-x86_64.AppImage)
+- [OpenRSCAD](https://openrscad.com/) — tested with the OpenRSCAD 0.14.2 engine
+- [OpenRSCAD playground](https://openrscad.com/playground)
+- [OpenRSCAD source and CLI/desktop releases](https://github.com/matthova/openrscad/releases/latest)
 - [Pacifico on Google Fonts](https://fonts.google.com/specimen/Pacifico)
 - [Pacifico Regular TTF in Google Fonts GitHub](https://github.com/google/fonts/raw/main/ofl/pacifico/Pacifico-Regular.ttf) — Pacifico by Vernon Adams, SIL Open Font License 1.1. Outlines are embedded in `v2/paper_mono_wordmark.scad`.
