@@ -347,4 +347,7 @@ module paper_mono_lite_cover() {
     }
 }
 
-paper_mono_lite_cover();
+// Direct renders and STL exports instantiate the cover; preview.scad defines
+// preview_scene and instantiates the modules it needs itself.
+if (is_undef(preview_scene))
+    paper_mono_lite_cover();

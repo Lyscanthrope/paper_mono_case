@@ -4,7 +4,7 @@ Parametric OpenSCAD snap-on cover for the **M5Stack PaperMono-Lite (SKU C153-Lit
 
 The cover is fully reversible: it clips over the back while reading with the screen exposed, or over the front for carry/protection with the screen covered. It keeps the PaperMono-Lite's controls and USB-C accessible in either orientation.
 
-The v2 model has been tested with [OpenSCAD 2021.01](https://openscad.org/) and [OpenRSCAD 0.14.2](https://openrscad.com/), the fast OpenSCAD-compatible engine behind the [OpenRSCAD playground](https://openrscad.com/playground).
+The v2 model and all preview images are generated with [standard OpenSCAD](https://openscad.org/) 2021.01. See [Rebuild the STL and preview images](#rebuild-the-stl-and-preview-images) for the exact commands.
 
 ![PaperMono-Lite v2 exterior cover](v2/preview_closed.png)
 
@@ -34,7 +34,7 @@ The v2 model has been tested with [OpenSCAD 2021.01](https://openscad.org/) and 
 
 ## Renders (v2)
 
-Preview images are software renders using a simplified, non-printable device proxy.
+Preview images are standard OpenSCAD renders produced from `v2/preview.scad`, which adds a simplified, non-printable device proxy to the printable cover STL. Regenerate all of them with `sh v2/render_previews.sh`.
 
 | Reading orientation | Carry / protected orientation |
 | --- | --- |
@@ -116,6 +116,8 @@ The cover is deliberately symmetric top-to-bottom so that the control opening, U
 | `v2/paper_mono_lite_case.scad` | Main parametric OpenSCAD model |
 | `v2/paper_mono_wordmark.scad` | Generated vector outlines for the two-line Pacifico wordmark; included by the main SCAD |
 | `v2/paper_mono_lite_case.stl` | Print-ready STL mesh |
+| `v2/preview.scad` | Non-printable OpenSCAD preview scene (imports the STL, adds device proxy and wordmark tint) |
+| `v2/render_previews.sh` | Rebuilds the STL and regenerates all preview PNGs with OpenSCAD |
 | `v2/preview_closed.png` | Exterior plate render |
 | `v2/preview_emblem.png` | Wordmark close-up render |
 | `v2/preview_front.png` | Reading-orientation render |
@@ -125,59 +127,71 @@ The cover is deliberately symmetric top-to-bottom so that the control opening, U
 
 Keep `paper_mono_lite_case.scad` and `paper_mono_wordmark.scad` in the same folder. The wordmark is stored as flattened polygon outlines, so no font installation or external library is needed to render the SCAD.
 
-### Rebuild the STL
+### Rebuild the STL and preview images
 
-Using OpenSCAD 2021.01 or newer:
+Requirements: **OpenSCAD 2021.01 or newer**. PNG export requires an OpenGL/GLX display; on a normal desktop just run the commands below. On headless Linux, run them under an X server with GLX software rendering (for example `xvfb-run -a ...`; if your Xvfb lacks GLX, use an Xorg dummy driver with Mesa llvmpipe).
+
+#### Generate the STL
+
+From the repository root:
 
 ```sh
 openscad -o v2/paper_mono_lite_case.stl v2/paper_mono_lite_case.scad
 ```
 
-Or open `v2/paper_mono_lite_case.scad` in the OpenSCAD GUI and export the STL.
+Or open `v2/paper_mono_lite_case.scad` in the OpenSCAD GUI, render it, and export the STL.
 
-OpenRSCAD 0.14.2 can also render the same model. In the [OpenRSCAD playground](https://openrscad.com/playground), load both `paper_mono_lite_case.scad` and `paper_mono_wordmark.scad` into the same project so the `include` resolves. With the OpenRSCAD desktop/CLI build, keep the two files together and run:
+#### Generate all preview images
 
-```sh
-openrscad v2/paper_mono_lite_case.scad -o v2/paper_mono_lite_case.stl
-```
-
-## OpenRSCAD testing and image export
-
-The v2 model was rendered with the official OpenRSCAD 0.14.2 engine (the same WASM core used by the openrscad.com playground):
-
-- Render completed successfully with no diagnostics, warnings, or errors.
-- Mesh: `10,368` triangles, `5,186` vertices.
-- Bounding box: `64.8 × 104.8 × 11.55 mm`.
-- Volume: `15,436.01 mm³`, matching the OpenSCAD-generated STL (`15,436.01 mm³`).
-
-### Can image export be specified in SCAD?
-
-Not completely. The `.scad` language does not declare the output filename, format, or raster image size; those are export/CLI settings. OpenRSCAD's headless PNG export is controlled from the command line:
+The preview script builds the STL first, then regenerates every preview PNG from the repository contents using standard OpenSCAD:
 
 ```sh
-openrscad v2/paper_mono_lite_case.scad -o v2/preview_openrscad.png \
-  --imgsize 1200,900 --viewall
+sh v2/render_previews.sh
 ```
 
-However, OpenRSCAD does honor **script-driven camera** variables in the `.scad` file, so the view angle and framing can be made repeatable:
+If `openscad` is not on `PATH`, point the script at it:
 
-```scad
-$vpr = [60, 0, 30];              // camera rotation (Euler angles, degrees)
-$vpt = [32.4, 52.4, 5.8];        // view target (cover center)
-$vpd = 200;                       // camera distance
-$vpf = 45;                        // field of view (degrees)
+```sh
+OPENSCAD=/path/to/openscad sh v2/render_previews.sh
 ```
 
-When any `$vp*` viewport variable is set in the script, OpenRSCAD uses that camera for PNG export unless `--camera` overrides it. `--imgsize W,H` still controls pixel dimensions. For animation, `--animate N` exports numbered frames (`out00000.png`, …) while sweeping `$t`.
+On a headless Linux machine:
+
+```sh
+xvfb-run -a sh v2/render_previews.sh
+```
+
+The script uses `v2/preview.scad`, which imports the printable STL and adds a simplified non-printable device proxy. It runs OpenSCAD in preview mode so `color()` is preserved and rendering is fast; a thin visualization-only tint plane inside the wordmark recess makes the deboss readable under OpenSCAD's flat preview lighting. Neither the proxy nor the tint is part of the printable model.
+
+Images generated by the script (`--imgsize=1200,900 --colorscheme=Tomorrow`):
+
+| Output image(s) | `preview_scene` | Camera / projection |
+| --- | --- | --- |
+| `preview_closed.png`, `preview_cover_plate.png` | `0` | Orthographic, `32.4,52.4,0,180,0,0,200`, `--viewall --autocenter` |
+| `preview_emblem.png` | `0` | Orthographic close-up, `32.4,52.4,0,180,0,0,220` |
+| `preview_front.png` | `2` | Perspective, `32.4,52.4,6,60,0,-30,180`, `--viewall --autocenter` |
+| `preview_protected.png` | `3` | Perspective, `32.4,52.4,6,60,0,-30,180`, `--viewall --autocenter` |
+| `preview_cover_inside.png` | `1` | Perspective, `32.4,52.4,6,55,0,25,180`, `--viewall --autocenter` |
+
+For example, to render a single view directly from the repo root:
+
+```sh
+openscad -o v2/preview_front.png -D preview_scene=2 \
+  --imgsize=1200,900 --colorscheme=Tomorrow \
+  --camera=32.4,52.4,6,60,0,-30,180 --viewall --autocenter \
+  v2/preview.scad
+```
+
+`preview_scene` values: `0` exterior cover, `1` cover interior, `2` reading orientation (cover on the back, screen exposed), `3` carry/protected orientation (cover on the front, device back exposed). Set `preview_scene` with `-D`; the STL must exist before rendering `preview.scad`.
 
 ## Verification notes
 
 - Generated STL verified as one connected solid.
 - STL bounding box: `64.8 × 104.8 × 11.55 mm`.
 - Debossed wordmark strokes/counters, grip dimples, and functional Y-symmetry above the engraving layer were sampled successfully.
-- Tested with OpenRSCAD 0.14.2: rendered successfully with zero diagnostics/warnings, matching bounding box and volume (`15,436.01 mm³`) against the OpenSCAD STL.
+- STL and all preview images were regenerated with standard OpenSCAD 2021.01 by running `v2/render_previews.sh` successfully.
 - Fit is derived from M5Stack's published dimensions and official device STL; a physical test print has not yet been performed.
-- Preview renders use a simplified device proxy for visualization only; the proxy is not included in the printable model.
+- Preview renders use the simplified device proxy and visualization-only wordmark tint in `v2/preview.scad`; neither is included in the printable model.
 
 ## Sources and links
 
@@ -196,9 +210,6 @@ When any `$vp*` viewport variable is set in the script, OpenRSCAD uses that came
 ### Tools and font
 
 - [OpenSCAD](https://openscad.org/)
-- [OpenSCAD 2021.01 Linux AppImage used to generate the STL](https://files.openscad.org/OpenSCAD-2021.01-x86_64.AppImage)
-- [OpenRSCAD](https://openrscad.com/) — tested with the OpenRSCAD 0.14.2 engine
-- [OpenRSCAD playground](https://openrscad.com/playground)
-- [OpenRSCAD source and CLI/desktop releases](https://github.com/matthova/openrscad/releases/latest)
+- [OpenSCAD 2021.01 Linux AppImage used to generate the STL and preview images](https://files.openscad.org/OpenSCAD-2021.01-x86_64.AppImage)
 - [Pacifico on Google Fonts](https://fonts.google.com/specimen/Pacifico)
 - [Pacifico Regular TTF in Google Fonts GitHub](https://github.com/google/fonts/raw/main/ofl/pacifico/Pacifico-Regular.ttf) — Pacifico by Vernon Adams, SIL Open Font License 1.1. Outlines are embedded in `v2/paper_mono_wordmark.scad`.
