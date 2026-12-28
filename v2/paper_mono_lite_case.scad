@@ -5,10 +5,11 @@
  *   - full solid cover plate (no screen-side window)
  *   - softer, cuter plan shape: 6 mm outer corner radius, 3 mm lip opening radius
  *   - larger rounded finger/pry notch (18 mm wide, 4.5 mm radius)
- *   - two-zone retention lip: a full-width lip on one short edge plus an
- *     opposite non-control corner clip; the rest of the perimeter has no lip,
- *     so the case is peeled/lifted off easily
- *   - both lip zones have a printable 45-degree underside chamfer and a soft
+ *   - partial retention lip: a full-width lip on one short edge that wraps
+ *     gracefully around both bottom corners, plus L-shaped corner clips at
+ *     both opposite top corners; the top short edge and long edges between
+ *     corners have no lip, so the case is peeled/lifted off easily
+ *   - all lip zones have a printable 45-degree underside chamfer and a soft
  *     top lead-in chamfer instead of a square shelf
  *   - larger radii on the control/USB notches
  *   - chamfered outer bottom and top edges
@@ -23,8 +24,9 @@
  * The script outlines live in paper_mono_wordmark.scad.
  *
  * Design intent: the "EEGOREAD A4 minimal case" by MarcusWatts on Printables
- * (model 1970639): a slim reversible cover with a full short-edge lip and one
- * opposite corner clip. It can be clipped onto either face of the device:
+ * (model 1970639): a slim reversible cover with a full short-edge lip that
+ * wraps the bottom corners, plus top-left and top-right corner clips. It can
+ * be clipped onto either face of the device:
  *
  *   - Reading:  cover on the back; screen exposed.
  *   - Carry:    cover on the front; screen covered, device back exposed.
@@ -34,12 +36,14 @@
  *   - one large control-side opening clears every control in either direction
  *   - USB-C relief notches are on BOTH short edges
  *   - finger notch, grip pattern and outer shape are centred
- *   - the opposite corner clip is on the non-control side, clear of USB-C
- *     when the cover is flipped end-for-end
+ *   - the full short-edge lip wraps both bottom corners; the top-left and
+ *     top-right corner clips are clear of the control opening and USB-C
+ *     relief when the cover is flipped end-for-end
  *
  * The PaperMono-Lite has no lanyard openings, so retention is by the partial
- * 1.0 mm lip (full short edge + opposite corner), flexible 1.6 mm walls, the
- * open control edge, and the finger/pry notch on the non-control edge.
+ * 1.0 mm lip (full short edge with wrapped bottom corners + top-left/top-right
+ * corner clips), flexible 1.6 mm walls, the open control edge, and the
+ * finger/pry notch on the non-control edge.
  *
  * Device data:
  *   - M5Stack C153-Lite model-size PDF: 61 x 101 x 8 mm body, 1 mm button
@@ -81,7 +85,9 @@ wall_t = 1.6;           // perimeter wall thickness (flexible enough to snap)
 lip_overlap = 1.0;      // lip overlap onto the 60 x 100 mm face, front or back
 lip_height = 1.6;       // retaining lip height above the device face
 lip_chamfer = 0.40;     // 45-degree printable bevel on the lip underside
-corner_clip_leg = 12.0; // arm length of the opposite corner clip along each edge
+corner_clip_leg = 12.0; // top-right clip arm length from outer edges
+corner_wrap = 6.6;      // bottom corner wrap / top-left vertical endpoint from outer edge
+top_left_clip_x = 5.5;  // top-left short-edge endpoint from left outer edge (clears USB-C notch)
 
 // Softer, cuter outline and edges
 outer_edge_r = 6.0;
@@ -209,19 +215,48 @@ module lip_ring_2d() {
     }
 }
 
-// 2D plan of the two zones that retain the lip: the full bottom short edge
-// and an L-shaped clip at the opposite top-right (non-control) corner.
+// 2D plan of the zones that retain the lip: the full bottom short edge with
+// rounded wraps around both bottom corners, plus L-shaped clips at both top
+// corners (top-right full length; top-left shortened to clear USB-C/control).
 module lip_keep_zones_2d() {
     // Full-width short-edge lip at Y = 0 (bottom in centered coordinates).
-    // The extra 1 mm above the opening edge avoids tangent 2D boundaries and
-    // gives the short-edge lip a small wrap around the two bottom corners.
+    // The extra 1 mm above the opening edge avoids tangent 2D boundaries.
     y0 = -L / 2 - 5;
     y1 = -open_l / 2 + 1.0;
     translate([0, (y0 + y1) / 2])
         square([W + 10, y1 - y0], center = true);
 
-    // Opposite corner clip: top-right corner (X = W, Y = L).
-    // Corner block and capsule legs intentionally overlap the cavity/opening
+    // Bottom corners: rounded wrap-up legs on both long edges. The capsule
+    // ends cap the corner lip smoothly; corner_wrap is chosen to stop before
+    // the control opening (which starts 8.6 mm from the bottom edge).
+    x_side = W / 2 - 2.5;
+    y_bot = -L / 2 + 2.5;
+    y_wrap = -L / 2 + corner_wrap;
+    hull() {
+        translate([-x_side, y_bot]) circle(r = 1.2);
+        translate([-x_side, y_wrap]) circle(r = 1.2);
+    }
+    hull() {
+        translate([x_side, y_bot]) circle(r = 1.2);
+        translate([x_side, y_wrap]) circle(r = 1.2);
+    }
+
+    // Top-left corner clip: shorter arms than top-right because it must clear
+    // the control opening on the left edge and the USB-C relief on the top
+    // short edge (which starts 7.54 mm from the left).
+    translate([-W / 2 - 5, L / 2 - 5])
+        square([10, 10]);
+    hull() {
+        translate([-x_side, L / 2 - 2.5]) circle(r = 1.2);
+        translate([-W / 2 + top_left_clip_x, L / 2 - 2.5]) circle(r = 1.2);
+    }
+    hull() {
+        translate([-x_side, L / 2 - 2.5]) circle(r = 1.2);
+        translate([-x_side, L / 2 - corner_wrap]) circle(r = 1.2);
+    }
+
+    // Top-right corner clip: full 12 mm L-shaped clip on the non-control side.
+    // Corner blocks and capsule legs intentionally overlap the cavity/opening
     // boundaries so the 2D boolean intersections cross cleanly instead of
     // being tangent. The ring intersection trims them to the lip footprint.
     translate([W / 2 - 5, L / 2 - 5])

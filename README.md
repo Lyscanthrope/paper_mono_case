@@ -17,7 +17,7 @@ The v2 model and all preview images are generated with [standard OpenSCAD](https
 - Two use positions:
   - **Reading:** cover on the back; screen exposed.
   - **Carry / protected:** cover on the front; screen covered, device back exposed.
-- Retention using a partial `1.0 mm` lip: a full-width lip on one short edge plus an L-shaped corner clip at the opposite non-control corner. The rest of the top perimeter has no lip, so the cover can be peeled/lifted off easily. Flexible `1.6 mm` walls and a centered finger/pry notch remain.
+- Retention using a partial `1.0 mm` lip: a full-width lip on one short edge that wraps around both bottom corners, plus L-shaped corner clips at both opposite top corners. The top short edge and long edges between the corners have no lip, so the cover can still be peeled/lifted off easily. Flexible `1.6 mm` walls and a centered finger/pry notch remain.
 - Access to all controls and ports in both orientations:
   - one long control-side opening clears microSD, power, LED/mic, and A/B buttons;
   - USB-C relief notches on both short edges.
@@ -43,8 +43,8 @@ Preview images are standard OpenSCAD renders produced from `v2/preview.scad`, wh
 
 | Cover interior | Exterior plate |
 | --- | --- |
-| <img src="v2/preview_cover_inside.png" alt="Inside of the cover showing the cavity, partial lip, notches and finger relief" width="420"> | <img src="v2/preview_closed.png" alt="Exterior plate with Paper / Mono wordmark and grip dimples" width="420"> |
-| Cavity, short-edge lip, opposite corner clip, control opening, USB-C reliefs, and finger notch. | Two-line cursive wordmark and 2 × 5 grip dimples. |
+| <img src="v2/preview_cover_inside.png" alt="Inside of the cover showing the cavity, partial lip with corner wraps, notches and finger relief" width="420"> | <img src="v2/preview_closed.png" alt="Exterior plate with Paper / Mono wordmark and grip dimples" width="420"> |
+| Cavity, short-edge lip with wrapped bottom corners, top-left/top-right corner clips, control opening, USB-C reliefs, and finger notch. | Two-line cursive wordmark and 2 × 5 grip dimples. |
 
 <p align="center">
   <img src="v2/preview_emblem.png" alt="Close-up of the Paper / Mono cursive wordmark and grip dimples" width="620">
@@ -76,9 +76,10 @@ Official STL coordinates were used for control, microSD, LED/mic, button, and US
 | Side clearance | `0.30 mm` per side |
 | Axial depth clearance | `0.15 mm` |
 | Perimeter wall | `1.6 mm` |
-| Retention lip zones | Full-width bottom short-edge lip + L-shaped corner clip at the opposite top-right (non-control) corner; `12 mm` clip legs |
-| Open perimeter | No inward lip on the rest of the top perimeter; top opening matches the cavity footprint (`61.6 × 101.6 mm`, `R2.5`) |
-| Retaining lip overlap | `1.0 mm` onto the `60 × 100 mm` face (in the two retained zones only) |
+| Retention lip zones | Full-width bottom short-edge lip with rounded wraps around both bottom corners + L-shaped clips at both top-left and top-right corners |
+| Corner clip lengths | Top-right: `12 mm` legs; top-left: shorter arms (`5.5 mm` along top, `6.6 mm` down left) to clear the USB-C relief and control opening |
+| Open perimeter | No inward lip on the top short edge between corners or on either long edge between corners; top opening matches the cavity footprint (`61.6 × 101.6 mm`, `R2.5`) |
+| Retaining lip overlap | `1.0 mm` onto the `60 × 100 mm` face (in the retained zones only) |
 | Retaining lip height | `1.6 mm` above the device face |
 | Lip opening | `58.0 × 98.0 mm`, `R3.0`, used only within the retained zones |
 | Lip profile | `0.40 mm` 45° underside chamfer + `0.60 mm` top lead-in chamfer (not a square ledge) |
@@ -94,7 +95,7 @@ Official STL coordinates were used for control, microSD, LED/mic, button, and US
 | Wordmark depth | `0.5 mm` deboss |
 | Print-ready STL | `v2/paper_mono_lite_case.stl` |
 
-The cover remains reversible even though the retention lip is asymmetric. The control opening, USB-C reliefs on both short edges, finger notch, and outer outline work after turning the cover 180°; the full lip and opposite corner clip swap short edges, and the corner clip stays on the non-control side clear of the USB-C opening.
+The cover remains reversible even though the retention lip is asymmetric. The control opening, USB-C reliefs on both short edges, finger notch, and outer outline work after turning the cover 180°; the full lip and both corner clips swap short edges, and the clips remain clear of the control opening and USB-C relief in either orientation.
 
 - **Reading:** cover on the back; screen exposed.
 - **Carry / protected:** cover on the front; screen covered, device back exposed.
@@ -193,7 +194,7 @@ openscad -o v2/preview_front.png -D preview_scene=2 \
 - Generated STL verified as one connected solid.
 - STL bounding box: `64.8 × 104.8 × 11.55 mm`.
 - Debossed wordmark strokes/counters, grip dimples, and the partial lip geometry were sampled successfully.
-- Lip presence was verified on the full bottom short edge and opposite top-right corner clip, and lip absence was verified on the other short edge and both long edges.
+- Lip presence was verified on the full bottom short edge, both rounded bottom corner wraps, and the top-left/top-right corner clips; lip absence was verified on the top edge between the corner clips and on both long edges between the corner wraps and clips.
 - The 45° underside lip chamfer and top lead-in chamfer were sampled at the lip edges.
 - STL and all preview images were regenerated with standard OpenSCAD 2021.01 by running `v2/render_previews.sh` successfully.
 - Fit is derived from M5Stack's published dimensions and official device STL; a physical test print has not yet been performed.
