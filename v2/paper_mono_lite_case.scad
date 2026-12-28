@@ -9,8 +9,8 @@
  *     gracefully around both bottom corners, plus L-shaped corner clips at
  *     both opposite top corners; the top short edge and long edges between
  *     corners have no lip, so the case is peeled/lifted off easily
- *   - all lip zones have a printable 45-degree underside chamfer and a soft
- *     top lead-in chamfer instead of a square shelf
+ *   - all lip zones have a full 45-degree underside chamfer over their whole
+ *     width (no horizontal shelf) plus a soft top lead-in chamfer
  *   - larger radii on the control/USB notches
  *   - chamfered outer bottom and top edges
  *   - corner-relief slits removed; the partial lip provides the flex relief
@@ -84,7 +84,7 @@ cover_t = 1.8;          // cover plate thickness
 wall_t = 1.6;           // perimeter wall thickness (flexible enough to snap)
 lip_overlap = 1.0;      // lip overlap onto the 60 x 100 mm face, front or back
 lip_height = 1.6;       // retaining lip height above the device face
-lip_chamfer = 0.40;     // 45-degree printable bevel on the lip underside
+lip_root_overlap = 0.15; // embed lip root into wall for a clean CGAL union
 corner_clip_leg = 12.0; // top-right clip arm length from outer edges
 corner_wrap = 6.6;      // bottom corner wrap / top-left vertical endpoint from outer edge
 top_left_clip_x = 5.5;  // top-left short-edge endpoint from left outer edge (clears USB-C notch)
@@ -184,33 +184,22 @@ module outer_blank() {
     }
 }
 
-// Inner cavity. Stops at lip_z so the solid cap above it becomes the lip.
+// Full-height inner cavity. The top is open to the cavity footprint all
+// around; the partial lip is added separately only in the retained zones.
 module cavity_cut() {
     translate([W / 2, L / 2, cover_t])
-        linear_extrude(height = lip_z - cover_t + 0.01)
+        linear_extrude(height = H - cover_t + 1.0)
             rrect(cav_w, cav_l, cav_r);
 }
 
-// Inner lip opening with a soft lead-in chamfer on its open top edge.
-module opening_cut() {
-    z0 = lip_z - 0.5;
-    z1 = H - opening_chamfer;
-    translate([W / 2, L / 2, z0])
-        linear_extrude(height = z1 - z0 + 0.01)
-            rrect(open_w, open_l, open_r);
-    hull() {
-        case_slice(z1 - 0.01, open_w, open_l, open_r, 0.01);
-        case_slice(H - 0.01,
-                   open_w + 2 * opening_chamfer,
-                   open_l + 2 * opening_chamfer,
-                   open_r + opening_chamfer, 0.01);
-    }
-}
-
-// 2D ring between the cavity and the lip opening (centered on the cover).
+// 2D ring between the cavity wall and the lip opening (centered on the cover).
+// The outer profile is expanded slightly (lip_root_overlap) so the lip solid
+// overlaps the wall for a watertight union.
 module lip_ring_2d() {
     difference() {
-        rrect(cav_w, cav_l, cav_r);
+        rrect(cav_w + 2 * lip_root_overlap,
+              cav_l + 2 * lip_root_overlap,
+              cav_r + lip_root_overlap);
         rrect(open_w, open_l, open_r);
     }
 }
@@ -271,32 +260,51 @@ module lip_keep_zones_2d() {
     }
 }
 
-// Remove the lip overhang everywhere outside the two retention zones, leaving
-// the top perimeter open down to the cavity footprint for easy removal.
-module lip_blank_cut() {
-    translate([W / 2, L / 2, lip_z - 0.05])
-        linear_extrude(height = H - lip_z + 1.2)
-            difference() {
-                lip_ring_2d();
-                lip_keep_zones_2d();
-            }
-}
+// Printable chamfered lip solids in the retained zones.
+//
+// Underside profile (45 degrees over the full lip width):
+//   - root at cavity wall:  z_root  = lip_z - (cav_w - device_face_w)/2
+//   - device face outline:  z       = lip_z   (60 x 100 footprint)
+//   - lip inner opening:    z_inner = lip_z + lip_overlap
+//
+// The radial run is (cav_w - open_w)/2 = 1.8 mm and the vertical rise is
+// 1.8 mm, so the lip has no horizontal underside shelf. It runs parallel to
+// the device's 0.5 mm face chamfer with 0.15 mm clearance, and every printed
+// layer is supported by the layer below at a 45-degree overhang.
+module lip_solid() {
+    z_root = lip_z - (cav_w - device_face_w) / 2;
+    z_inner = lip_z + lip_overlap;
+    z_top_start = H - opening_chamfer;
 
-// 45-degree supportive bevel on the underside/inner edge of the lip. The cut
-// profile is wider at lip_z and shrinks to the opening footprint at
-// lip_z + lip_chamfer, so each printed layer is supported by the one below.
-module lip_underside_chamfer_cut() {
-    z0 = lip_z;
-    z1 = lip_z + lip_chamfer;
-    hull() {
-        translate([W / 2, L / 2, z0])
-            linear_extrude(height = 0.01)
-                rrect(open_w + 2 * lip_chamfer,
-                      open_l + 2 * lip_chamfer,
-                      open_r + lip_chamfer);
-        translate([W / 2, L / 2, z1 - 0.01])
-            linear_extrude(height = 0.01)
-                rrect(open_w, open_l, open_r);
+    difference() {
+        translate([W / 2, L / 2, z_root])
+            linear_extrude(height = H - z_root)
+                intersection() {
+                    lip_ring_2d();
+                    lip_keep_zones_2d();
+                }
+
+        // Remove everything below the 45-degree underside chamfer.
+        hull() {
+            translate([W / 2, L / 2, z_root])
+                linear_extrude(height = 0.01)
+                    rrect(cav_w, cav_l, cav_r);
+            translate([W / 2, L / 2, z_inner - 0.01])
+                linear_extrude(height = 0.01)
+                    rrect(open_w, open_l, open_r);
+        }
+
+        // Top lead-in chamfer: opening widens toward the top edge.
+        hull() {
+            translate([W / 2, L / 2, z_top_start - 0.01])
+                linear_extrude(height = 0.01)
+                    rrect(open_w, open_l, open_r);
+            translate([W / 2, L / 2, H - 0.01])
+                linear_extrude(height = 0.01)
+                    rrect(open_w + 2 * opening_chamfer,
+                          open_l + 2 * opening_chamfer,
+                          open_r + opening_chamfer);
+        }
     }
 }
 
@@ -417,13 +425,19 @@ module device_cutouts() {
 // ---------------------------------------------------------------------------
 // Finished cover
 // ---------------------------------------------------------------------------
-module paper_mono_lite_cover() {
+module base_shell() {
     difference() {
         outer_blank();
         cavity_cut();
-        opening_cut();
-        lip_blank_cut();
-        lip_underside_chamfer_cut();
+    }
+}
+
+module paper_mono_lite_cover() {
+    difference() {
+        union() {
+            base_shell();
+            lip_solid();
+        }
         device_cutouts();
         grip_dots_cut();
         wordmark_cut();
