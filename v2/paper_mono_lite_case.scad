@@ -4,8 +4,9 @@
  * v2 changes over v1:
  *   - full solid cover plate (no screen-side window)
  *   - softer, cuter plan shape: 6 mm outer corner radius, 3 mm lip opening radius
- *   - small centered flex/pry notch on the non-control long edge
- *     (4 mm wide, 2 mm radius)
+ *   - 18 mm wide finger/pry notch on the non-control long edge, extended
+ *     4 mm into the protective cover plate so the device can be pushed out
+ *     by its right-side bezel/edge without touching the active display
  *   - partial retention lip: a full-width lip on one short edge that wraps
  *     gracefully around both bottom corners, plus L-shaped corner clips at
  *     both opposite top corners; the top short edge and long edges between
@@ -100,11 +101,15 @@ opening_chamfer = 0.6;
 open_r = 3.0;           // front opening corner radius
 cut_corner_r = 2.5;     // bottom corner radius of control/USB notches
 
-// Small flex/pry notch centered on the non-control (right) long edge. It is
-// a remnant of the original finger/pry opening; the partial lip now provides
-// most of the removal relief, so this only needs a few millimetres.
-finger_notch_w = 4.0;
-finger_notch_r = 2.0;
+// Finger/pry notch centered on the non-control (right) long edge. It cuts
+// through the right wall down to the plate, then extends 4 mm into the
+// protective cover plate so a finger/tool can push the device's right bezel
+// edge without reaching the active display (active area ends 2.98 mm short
+// of the plate notch).
+finger_notch_w = 18.0;
+finger_notch_r = 4.5;
+plate_notch_depth = 4.0; // inward from the right outer edge
+plate_notch_r = 2.0;     // rounded inner corners in plan view
 
 // Control-side opening. Centred on the device length (6.7 + 94.3 = 101) and
 // spans every control plus its top-bottom mirror.
@@ -353,9 +358,10 @@ module end_notch(x_c, length_x, z_bottom, at_top = false, r = cut_corner_r) {
     }
 }
 
-// Small rounded U-shaped flex/pry notch in the non-control (right) wall. It
-// goes down to the cover plate, giving a small flex point for peeling the
-// cover off without touching the screen.
+// Finger/pry notch through the non-control (right) wall, open at the top and
+// cut down to the cover plate. The matching plate cut extends 4 mm into the
+// protective face so the device bezel/edge can be pushed without reaching the
+// active display.
 module right_notch(y_c, length_y, r = finger_notch_r) {
     z_bottom = cover_t - 0.05;
     h = H + 2 - z_bottom;
@@ -368,6 +374,16 @@ module right_notch(y_c, length_y, r = finger_notch_r) {
     ])
         linear_extrude(height = W - 50)
             rrect(length_y, h, r);
+}
+
+// Extension of the right-side notch through the cover plate, 4 mm inward from
+// the outer right edge with rounded inner corners in plan view.
+module right_plate_notch_cut() {
+    cut_len = plate_notch_depth + 10;
+    cut_xc = W - plate_notch_depth + cut_len / 2;
+    translate([cut_xc, L / 2, -0.05])
+        linear_extrude(height = cover_t + 0.1)
+            rrect(cut_len, finger_notch_w, plate_notch_r);
 }
 
 // Shallow spherical grip dimples cut into the outside face of the cover.
@@ -413,11 +429,13 @@ module device_cutouts() {
         z_bottom = stl_z_to_case(-5.9) - control_cut_pad_z
     );
 
-    // Centred finger/pry notch in the non-control long edge.
+    // Centred finger/pry notch in the non-control long edge, extended into
+    // the cover plate so the device can be pushed out without touching the screen.
     right_notch(
         y_c = L / 2,
         length_y = finger_notch_w
     );
+    right_plate_notch_cut();
 
     // USB-C relief on both short edges, same X position.
     usb_x0 = usb_stl_x0 - usb_stl_body_x0 - usb_cut_pad_x;
