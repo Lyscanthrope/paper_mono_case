@@ -5,9 +5,14 @@
  *   - full solid cover plate (no screen-side window)
  *   - softer, cuter plan shape: 6 mm outer corner radius, 3 mm lip opening radius
  *   - larger rounded finger/pry notch (18 mm wide, 4.5 mm radius)
- *   - rounded roots on the corner-relief slits to reduce flex fatigue
+ *   - two-zone retention lip: a full-width lip on one short edge plus an
+ *     opposite non-control corner clip; the rest of the perimeter has no lip,
+ *     so the case is peeled/lifted off easily
+ *   - both lip zones have a printable 45-degree underside chamfer and a soft
+ *     top lead-in chamfer instead of a square shelf
  *   - larger radii on the control/USB notches
  *   - chamfered outer bottom and top edges
+ *   - corner-relief slits removed; the partial lip provides the flex relief
  *   - large debossed two-line cursive wordmark ("Paper" over "Mono") on the
  *     exterior plate, framed by two rows of five circular grip dimples
  *
@@ -18,22 +23,23 @@
  * The script outlines live in paper_mono_wordmark.scad.
  *
  * Design intent: the "EEGOREAD A4 minimal case" by MarcusWatts on Printables
- * (model 1970639): a slim reversible cover held by a perimeter lip and corner
- * clips. It can be clipped onto either face of the device:
+ * (model 1970639): a slim reversible cover with a full short-edge lip and one
+ * opposite corner clip. It can be clipped onto either face of the device:
  *
  *   - Reading:  cover on the back; screen exposed.
  *   - Carry:    cover on the front; screen covered, device back exposed.
  *
  * To flip the cover, remove it, turn it 180 degrees about the device's short
- * (width) axis, and clip it back on. The cover is deliberately symmetric
- * top-to-bottom:
+ * (width) axis, and clip it back on. Reversibility is preserved because:
  *   - one large control-side opening clears every control in either direction
  *   - USB-C relief notches are on BOTH short edges
  *   - finger notch, grip pattern and outer shape are centred
+ *   - the opposite corner clip is on the non-control side, clear of USB-C
+ *     when the cover is flipped end-for-end
  *
- * The PaperMono-Lite has no lanyard openings, so retention is by a 1.0 mm
- * perimeter lip, flexible 1.6 mm walls, the open control edge, and the
- * corner-relief slits / finger notch on the non-control edge.
+ * The PaperMono-Lite has no lanyard openings, so retention is by the partial
+ * 1.0 mm lip (full short edge + opposite corner), flexible 1.6 mm walls, the
+ * open control edge, and the finger/pry notch on the non-control edge.
  *
  * Device data:
  *   - M5Stack C153-Lite model-size PDF: 61 x 101 x 8 mm body, 1 mm button
@@ -42,8 +48,9 @@
  *   - Front panel is 59 x 99 mm with 4-R3 corners; active area 50.84 x 86.4 mm.
  *
  * Print: cover plate down (z = 0 on the build plate), 0.2 mm layers, 4 walls
- * (or 3-4 perimeters), inner/outer wall order helps the lip overhang.
- * The grip dimples are 3 mm diameter / 0.5 mm deep: printable as short bridges.
+ * (or 3-4 perimeters), inner/outer wall order helps the lip overhang. The
+ * chamfered partial lip is designed for support-free printing. The grip
+ * dimples are 3 mm diameter / 0.5 mm deep: printable as short bridges.
  *
  * Coordinate system: origin at cover-back-left-bottom. X = width, Y = length,
  * Z = thickness (0 = outside of cover plate, H = top of retaining lip).
@@ -73,6 +80,8 @@ cover_t = 1.8;          // cover plate thickness
 wall_t = 1.6;           // perimeter wall thickness (flexible enough to snap)
 lip_overlap = 1.0;      // lip overlap onto the 60 x 100 mm face, front or back
 lip_height = 1.6;       // retaining lip height above the device face
+lip_chamfer = 0.40;     // 45-degree printable bevel on the lip underside
+corner_clip_leg = 12.0; // arm length of the opposite corner clip along each edge
 
 // Softer, cuter outline and edges
 outer_edge_r = 6.0;
@@ -99,11 +108,6 @@ usb_stl_z0 = -5.7;
 usb_stl_body_x0 = 0.26;
 usb_cut_pad_x = 0.40;
 usb_cut_pad_z = 0.40;
-
-// Relief slits on the two non-control corners
-corner_relief = true;
-corner_relief_w = 1.2;
-corner_relief_offset = 1.0;
 
 // Shallow spherical grip dimples on the exterior of the cover plate
 // R=2.5, depth=0.5 -> 3.0 mm diameter circular opening in the surface.
@@ -181,7 +185,7 @@ module cavity_cut() {
             rrect(cav_w, cav_l, cav_r);
 }
 
-// Retaining lip opening with a soft lead-in chamfer on its open top edge.
+// Inner lip opening with a soft lead-in chamfer on its open top edge.
 module opening_cut() {
     z0 = lip_z - 0.5;
     z1 = H - opening_chamfer;
@@ -194,6 +198,70 @@ module opening_cut() {
                    open_w + 2 * opening_chamfer,
                    open_l + 2 * opening_chamfer,
                    open_r + opening_chamfer, 0.01);
+    }
+}
+
+// 2D ring between the cavity and the lip opening (centered on the cover).
+module lip_ring_2d() {
+    difference() {
+        rrect(cav_w, cav_l, cav_r);
+        rrect(open_w, open_l, open_r);
+    }
+}
+
+// 2D plan of the two zones that retain the lip: the full bottom short edge
+// and an L-shaped clip at the opposite top-right (non-control) corner.
+module lip_keep_zones_2d() {
+    // Full-width short-edge lip at Y = 0 (bottom in centered coordinates).
+    // The extra 1 mm above the opening edge avoids tangent 2D boundaries and
+    // gives the short-edge lip a small wrap around the two bottom corners.
+    y0 = -L / 2 - 5;
+    y1 = -open_l / 2 + 1.0;
+    translate([0, (y0 + y1) / 2])
+        square([W + 10, y1 - y0], center = true);
+
+    // Opposite corner clip: top-right corner (X = W, Y = L).
+    // Corner block and capsule legs intentionally overlap the cavity/opening
+    // boundaries so the 2D boolean intersections cross cleanly instead of
+    // being tangent. The ring intersection trims them to the lip footprint.
+    translate([W / 2 - 5, L / 2 - 5])
+        square([10, 10]);
+    hull() {
+        translate([W / 2 - corner_clip_leg, L / 2 - 2.5]) circle(r = 1.2);
+        translate([W / 2 - 4.0, L / 2 - 2.5]) circle(r = 1.2);
+    }
+    hull() {
+        translate([W / 2 - 2.5, L / 2 - corner_clip_leg]) circle(r = 1.2);
+        translate([W / 2 - 2.5, L / 2 - 4.0]) circle(r = 1.2);
+    }
+}
+
+// Remove the lip overhang everywhere outside the two retention zones, leaving
+// the top perimeter open down to the cavity footprint for easy removal.
+module lip_blank_cut() {
+    translate([W / 2, L / 2, lip_z - 0.05])
+        linear_extrude(height = H - lip_z + 1.2)
+            difference() {
+                lip_ring_2d();
+                lip_keep_zones_2d();
+            }
+}
+
+// 45-degree supportive bevel on the underside/inner edge of the lip. The cut
+// profile is wider at lip_z and shrinks to the opening footprint at
+// lip_z + lip_chamfer, so each printed layer is supported by the one below.
+module lip_underside_chamfer_cut() {
+    z0 = lip_z;
+    z1 = lip_z + lip_chamfer;
+    hull() {
+        translate([W / 2, L / 2, z0])
+            linear_extrude(height = 0.01)
+                rrect(open_w + 2 * lip_chamfer,
+                      open_l + 2 * lip_chamfer,
+                      open_r + lip_chamfer);
+        translate([W / 2, L / 2, z1 - 0.01])
+            linear_extrude(height = 0.01)
+                rrect(open_w, open_l, open_r);
     }
 }
 
@@ -250,23 +318,6 @@ module right_notch(y_c, length_y, r = finger_notch_r) {
     ])
         linear_extrude(height = W - 50)
             rrect(length_y, h, r);
-}
-
-// Vertical relief slit through the right wall/lip with a rounded root at the
-// plate, reducing stress concentration during repeated clipping.
-module right_corner_slit(y_c) {
-    x_inner = W / 2 + open_w / 2 - 0.5;
-    z0 = cover_t - 0.05;
-    h = H + 2 - z0;
-    z_c = z0 + h / 2;
-    multmatrix([
-        [0, 0, 1, x_inner],
-        [1, 0, 0, y_c],
-        [0, 1, 0, z_c],
-        [0, 0, 0, 1]
-    ])
-        linear_extrude(height = W - x_inner + 1)
-            rrect(corner_relief_w, h, corner_relief_w / 2);
 }
 
 // Shallow spherical grip dimples cut into the outside face of the cover.
@@ -326,11 +377,6 @@ module device_cutouts() {
     usb_z_bottom = stl_z_to_case(usb_stl_z0) - usb_cut_pad_z;
     end_notch(usb_xc, usb_len, usb_z_bottom, at_top = false);
     end_notch(usb_xc, usb_len, usb_z_bottom, at_top = true);
-
-    if (corner_relief) {
-        right_corner_slit(outer_edge_r + corner_relief_offset);
-        right_corner_slit(L - outer_edge_r - corner_relief_offset);
-    }
 }
 
 // ---------------------------------------------------------------------------
@@ -341,6 +387,8 @@ module paper_mono_lite_cover() {
         outer_blank();
         cavity_cut();
         opening_cut();
+        lip_blank_cut();
+        lip_underside_chamfer_cut();
         device_cutouts();
         grip_dots_cut();
         wordmark_cut();
