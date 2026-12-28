@@ -4,7 +4,8 @@
  * v2 changes over v1:
  *   - full solid cover plate (no screen-side window)
  *   - softer, cuter plan shape: 6 mm outer corner radius, 3 mm lip opening radius
- *   - larger rounded finger/pry notch (18 mm wide, 4.5 mm radius)
+ *   - small centered flex/pry notch on the non-control long edge
+ *     (4 mm wide, 2 mm radius)
  *   - partial retention lip: a full-width lip on one short edge that wraps
  *     gracefully around both bottom corners, plus L-shaped corner clips at
  *     both opposite top corners; the top short edge and long edges between
@@ -16,9 +17,6 @@
  *   - corner-relief slits removed; the partial lip provides the flex relief
  *   - large debossed two-line cursive wordmark ("Paper" over "Mono") on the
  *     exterior plate, framed by two rows of five circular grip dimples
- *   - rounded push-out slot near the top short edge of the cover plate:
- *     aligned with the device top bezel, never the active display; stays
- *     clear of the screen when the cover is flipped onto the front
  *
  * The wordmark is defined upright for the protective/screen-covering
  * orientation (the visible front cover). When the cover is flipped onto the
@@ -102,9 +100,11 @@ opening_chamfer = 0.6;
 open_r = 3.0;           // front opening corner radius
 cut_corner_r = 2.5;     // bottom corner radius of control/USB notches
 
-// Finger/pry notch in the middle of the non-control long edge
-finger_notch_w = 18.0;
-finger_notch_r = 4.5;
+// Small flex/pry notch centered on the non-control (right) long edge. It is
+// a remnant of the original finger/pry opening; the partial lip now provides
+// most of the removal relief, so this only needs a few millimetres.
+finger_notch_w = 4.0;
+finger_notch_r = 2.0;
 
 // Control-side opening. Centred on the device length (6.7 + 94.3 = 101) and
 // spans every control plus its top-bottom mirror.
@@ -130,16 +130,6 @@ grip_dot_dy = [-33, 33];
 
 // Large debossed two-line cursive wordmark on the exterior plate.
 wordmark_depth = 0.5;
-
-// Push-out slot in the cover plate near the top short edge. The device's
-// active display starts 4.89 mm from its bottom body edge, so near the top
-// short edge the worst-case (flipped) bezel strip is 4.39 mm to the face edge.
-// This slot stays inside that strip: 1.49 mm clear of the active area when
-// flipped, 0.40 mm inside the device face edge, and 1.2 mm clear of the top wall.
-push_slot_w = 18.0;
-push_slot_h = 2.5;
-push_slot_y = 100.75; // center from cover bottom; slot spans Y 99.5..102.0 mm
-push_slot_r = 1.25;
 
 // ---------------------------------------------------------------------------
 // Derived dimensions
@@ -363,8 +353,9 @@ module end_notch(x_c, length_x, z_bottom, at_top = false, r = cut_corner_r) {
     }
 }
 
-// Rounded U-shaped finger/pry notch in the non-control (right) wall. It goes
-// down to the cover plate, exposing the device edge for peeling the cover off.
+// Small rounded U-shaped flex/pry notch in the non-control (right) wall. It
+// goes down to the cover plate, giving a small flex point for peeling the
+// cover off without touching the screen.
 module right_notch(y_c, length_y, r = finger_notch_r) {
     z_bottom = cover_t - 0.05;
     h = H + 2 - z_bottom;
@@ -386,13 +377,6 @@ module grip_dots_cut() {
         for (dy = grip_dot_dy)
             translate([W / 2 + dx, L / 2 + dy, z_c])
                 sphere(r = grip_dot_r, $fn = 28);
-}
-
-// Rounded push-out slot through the cover plate near the top short edge.
-module push_slot_cut() {
-    translate([W / 2, push_slot_y, -0.05])
-        linear_extrude(height = cover_t + 0.1)
-            rrect(push_slot_w, push_slot_h, push_slot_r);
 }
 
 // Two-line cursive "Paper" / "Mono" wordmark. wordmark_* polygons are
@@ -463,7 +447,6 @@ module paper_mono_lite_cover() {
         }
         device_cutouts();
         grip_dots_cut();
-        push_slot_cut();
         wordmark_cut();
     }
 }
