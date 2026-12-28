@@ -22,7 +22,7 @@ The v2 model and all preview images are generated with [standard OpenSCAD](https
   - one long control-side opening clears microSD, power, LED/mic, and A/B buttons;
   - USB-C relief notches on both short edges.
 - Exterior finish: large debossed two-line cursive **“Paper” / “Mono”** wordmark plus two rows of five shallow grip dimples.
-- `18 mm` wide finger/pry notch through the non-control long-edge wall, extended `4 mm` into the protective cover plate. The opening exposes only the device's right bezel/edge (~`2.98 mm` clear of the active display), so the device can be pushed out without touching the screen.
+- Single rounded right-side push notch: `18 mm` wide along the non-control long edge and `4 mm` deep into the protective cover plate, cut continuously through wall and plate with `R3` rounded inner plan corners and `R0.8` rounded outer mouth corners. The opening exposes only the device's right bezel/edge (~`2.98 mm` clear of the active display), so the device can be pushed out without touching the screen.
 - Support-free, plate-down FDM printing.
 
 **Out of scope / notes**
@@ -89,7 +89,7 @@ Official STL coordinates were used for control, microSD, LED/mic, button, and US
 | Outer plate/lip chamfers | `0.8 mm` top and bottom |
 | Control-side opening | `87.6 mm` long (device Y `6.7–94.3 mm`), full height through the wall |
 | USB-C reliefs | One on each short edge, rounded, aligned to the official STL |
-| Right-side push notch | `18 mm` wide wall notch (`R4.5`) centered on the non-control long edge, extended `4 mm` inward into the cover plate (`R2.0` inner plan corners); `~2.98 mm` clear of the active display, so it only exposes the device right bezel/edge for pushing the device out |
+| Right-side push notch | Single continuous vertical rounded cut through wall and plate: `18 mm` wide along the non-control long edge × `4 mm` deep into the plate, `R3.0` rounded inner plan corners + `R0.8` rounded outer mouth corners; `~2.98 mm` clear of the active display, exposing only the device right bezel/edge for pushing it out |
 | Corner-relief slits | Removed; the partial lip provides the removal flex |
 | Grip dimples | 10 total: 2 rows × 5; spherical `R2.5`, `0.5 mm` deep (`3.0 mm` surface diameter) |
 | Grip dot centers | X: `-16, -8, 0, +8, +16 mm`; Y: `±33 mm` from cover center |
@@ -200,7 +200,7 @@ openscad -o v2/preview_front.png -D preview_scene=2 \
 - Lip presence was verified on the full bottom short edge, both rounded bottom corner wraps, and the top-left/top-right corner clips; lip absence was verified on the top edge between the corner clips and on both long edges between the corner wraps and clips.
 - The full-width 45° underside lip chamfer was sampled at the wall root, the face-edge line (0.35 mm above the device face), and the inner edge on the short-edge lip and corner clips; the top lead-in chamfer was sampled as well. No horizontal underside lip shelf remains.
 - The lip plane was checked against the device's `R0.5` face-edge fillet from the official STL; at `0.35 mm` axial clearance the minimum fillet clearance is about `0.10 mm` (positive, no interference).
-- Right-side push notch verified: `18 mm` wall opening restored, plate extension cuts cleanly `4 mm` inward from the right outer edge with solid plate beyond it, and the plate notch remains `2.98 mm` clear of the active display edge in both orientations.
+- Right-side push notch verified as one continuous rounded vertical cut through the wall and plate: `18 mm` wide, `4 mm` deep with `R3` inner corners and `R0.8` rounded outer mouth corners, no wall/plate step or overhang, solid plate beyond the inner boundary, and `2.98 mm` clear of the active display edge in both orientations.
 - STL and all preview images were regenerated with standard OpenSCAD 2021.01 by running `v2/render_previews.sh` successfully.
 - Fit is derived from M5Stack's published dimensions and official device STL; a physical test print has not yet been performed.
 - Preview renders use the simplified device proxy and visualization-only wordmark tint in `v2/preview.scad`; neither is included in the printable model.
