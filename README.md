@@ -70,19 +70,19 @@ Official STL coordinates were used for control, microSD, LED/mic, button, and US
 
 | Feature | Value |
 | --- | --- |
-| Overall size (`W × L × H`) | `64.8 × 104.8 × 11.55 mm` |
+| Overall size (`W × L × H`) | `64.8 × 104.8 × 11.75 mm` |
 | Cover plate thickness | `1.8 mm` |
 | Inner cavity | `61.6 × 101.6 mm`, `R2.5` |
 | Side clearance | `0.30 mm` per side |
-| Axial depth clearance | `0.15 mm` |
+| Axial depth clearance | `0.35 mm` (clears the device R0.5 face-edge fillet by ~`0.10 mm`) |
 | Perimeter wall | `1.6 mm` |
 | Retention lip zones | Full-width bottom short-edge lip with rounded wraps around both bottom corners + L-shaped clips at both top-left and top-right corners |
 | Corner clip lengths | Top-right: `12 mm` legs; top-left: shorter arms (`5.5 mm` along top, `6.6 mm` down left) to clear the USB-C relief and control opening |
 | Open perimeter | No inward lip on the top short edge between corners or on either long edge between corners; top opening matches the cavity footprint (`61.6 × 101.6 mm`, `R2.5`) |
 | Retaining lip overlap | `1.0 mm` onto the `60 × 100 mm` face (in the retained zones only) |
-| Retaining lip height | `1.6 mm` above the device face |
+| Retaining lip height | `1.6 mm` from lip plane to top (`1.95 mm` total above device face at `0.35 mm` axial clearance) |
 | Lip opening | `58.0 × 98.0 mm`, `R3.0`, used only within the retained zones |
-| Lip profile | Full 45° underside chamfer across the whole lip width (1.8 mm run / 1.8 mm rise; no horizontal shelf) + `0.60 mm` top lead-in chamfer |
+| Lip profile | Full 45° underside chamfer across the whole lip width (1.8 mm run / 1.8 mm rise; no horizontal shelf) + `0.60 mm` top lead-in chamfer; positioned to clear the device R0.5 fillet by ~`0.10 mm` |
 | Outer corners | `R6.0 mm` |
 | Outer plate/lip chamfers | `0.8 mm` top and bottom |
 | Control-side opening | `87.6 mm` long (device Y `6.7–94.3 mm`), full height through the wall |
@@ -106,13 +106,13 @@ The cover remains reversible even though the retention lip is asymmetric. The co
 
 - Print with the cover plate face down (`z = 0` on the build plate).
 - Suggested: `0.2 mm` layers, 4 walls / 3–4 perimeters, no supports.
-- The partial lip underside is a full 45° chamfer over its whole `1.8 mm` width (wall root to inner edge), with no horizontal overhang shelf. It runs parallel to the device's `0.5 mm` face chamfer with `0.15 mm` clearance.
+- The partial lip underside is a full 45° chamfer over its whole `1.8 mm` width (wall root to inner edge), with no horizontal overhang shelf. The `0.35 mm` axial clearance positions it to clear the device's `R0.5` face-edge fillet by about `0.10 mm` without intruding into the body cavity.
 - The top lead-in chamfer is `0.60 mm`.
 - Inner/outer wall order helps the 45° lip chamfer start cleanly from the wall.
 - The grip dimples are `0.5 mm` deep and print as short bridges.
 - Main tuning parameters are at the top of `v2/paper_mono_lite_case.scad`:
   - `side_clearance` (`0.30 mm` default)
-  - `depth_clearance` (`0.15 mm` default)
+  - `depth_clearance` (`0.35 mm` default; clears the device R0.5 edge fillet)
   - `lip_overlap` (`1.0 mm` default)
 
 ## Files
@@ -193,10 +193,11 @@ openscad -o v2/preview_front.png -D preview_scene=2 \
 ## Verification notes
 
 - Generated STL verified as one connected solid.
-- STL bounding box: `64.8 × 104.8 × 11.55 mm`.
+- STL bounding box: `64.8 × 104.8 × 11.75 mm`.
 - Debossed wordmark strokes/counters, grip dimples, and the partial lip geometry were sampled successfully.
 - Lip presence was verified on the full bottom short edge, both rounded bottom corner wraps, and the top-left/top-right corner clips; lip absence was verified on the top edge between the corner clips and on both long edges between the corner wraps and clips.
-- The full-width 45° underside lip chamfer was sampled at the wall root, device-face line, and inner edge on the short-edge lip and corner clips; the top lead-in chamfer was sampled as well. No horizontal underside lip shelf remains.
+- The full-width 45° underside lip chamfer was sampled at the wall root, the face-edge line (0.35 mm above the device face), and the inner edge on the short-edge lip and corner clips; the top lead-in chamfer was sampled as well. No horizontal underside lip shelf remains.
+- The lip plane was checked against the device's `R0.5` face-edge fillet from the official STL; at `0.35 mm` axial clearance the minimum fillet clearance is about `0.10 mm` (positive, no interference).
 - STL and all preview images were regenerated with standard OpenSCAD 2021.01 by running `v2/render_previews.sh` successfully.
 - Fit is derived from M5Stack's published dimensions and official device STL; a physical test print has not yet been performed.
 - Preview renders use the simplified device proxy and visualization-only wordmark tint in `v2/preview.scad`; neither is included in the printable model.

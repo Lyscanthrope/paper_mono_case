@@ -48,7 +48,8 @@
  * Device data:
  *   - M5Stack C153-Lite model-size PDF: 61 x 101 x 8 mm body, 1 mm button
  *     protrusion, 4-R2 body corners.
- *   - Official PaperMono-Lite.stl: flat front and back faces are 60 x 100 mm.
+ *   - Official PaperMono-Lite.stl: flat front and back faces are 60 x 100 mm,
+ *     with an R0.5 rounded fillet around both face edges.
  *   - Front panel is 59 x 99 mm with 4-R3 corners; active area 50.84 x 86.4 mm.
  *
  * Print: cover plate down (z = 0 on the build plate), 0.2 mm layers, 4 walls
@@ -72,18 +73,19 @@ device_w = 61.0;        // body width, without the 1 mm button protrusion
 device_l = 101.0;       // body length
 device_t = 8.0;         // body thickness
 body_edge_r = 2.0;      // body corner radius
-device_face_w = 60.0;   // flat face at both front and back (0.5 mm chamfer)
+device_face_w = 60.0;   // flat face at both front and back (R0.5 edge fillet)
 device_face_l = 100.0;
 
 // ---------------------------------------------------------------------------
 // Cover / fit parameters (mm)
 // ---------------------------------------------------------------------------
 side_clearance = 0.30;  // per side; increase for a looser fit
-depth_clearance = 0.15; // axial play between device face and retaining lip
+depth_clearance = 0.35; // axial play between device face and lip plane; clears the
+                        // device R0.5 edge fillet by ~0.10 mm with the 45-degree lip
 cover_t = 1.8;          // cover plate thickness
 wall_t = 1.6;           // perimeter wall thickness (flexible enough to snap)
 lip_overlap = 1.0;      // lip overlap onto the 60 x 100 mm face, front or back
-lip_height = 1.6;       // retaining lip height above the device face
+lip_height = 1.6;       // lip vertical height from lip plane (lip_z) to top H
 lip_root_overlap = 0.15; // embed lip root into wall for a clean CGAL union
 corner_clip_leg = 12.0; // top-right clip arm length from outer edges
 corner_wrap = 6.6;      // bottom corner wrap / top-left vertical endpoint from outer edge
@@ -264,13 +266,14 @@ module lip_keep_zones_2d() {
 //
 // Underside profile (45 degrees over the full lip width):
 //   - root at cavity wall:  z_root  = lip_z - (cav_w - device_face_w)/2
-//   - device face outline:  z       = lip_z   (60 x 100 footprint)
+//   - 60 x 100 face edge:   z       = lip_z
 //   - lip inner opening:    z_inner = lip_z + lip_overlap
 //
 // The radial run is (cav_w - open_w)/2 = 1.8 mm and the vertical rise is
-// 1.8 mm, so the lip has no horizontal underside shelf. It runs parallel to
-// the device's 0.5 mm face chamfer with 0.15 mm clearance, and every printed
-// layer is supported by the layer below at a 45-degree overhang.
+// 1.8 mm, so the lip has no horizontal underside shelf. With
+// depth_clearance = 0.35 mm, the 45-degree underside clears the device's R0.5
+// face-edge fillet by about 0.10 mm and stays out of the body cavity; every
+// printed layer is supported by the layer below at a 45-degree overhang.
 module lip_solid() {
     z_root = lip_z - (cav_w - device_face_w) / 2;
     z_inner = lip_z + lip_overlap;
