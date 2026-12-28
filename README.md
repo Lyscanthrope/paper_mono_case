@@ -22,6 +22,7 @@ The v2 model and all preview images are generated with [standard OpenSCAD](https
   - one long control-side opening clears microSD, power, LED/mic, and A/B buttons;
   - USB-C relief notches on both short edges.
 - Exterior finish: large debossed two-line cursive **“Paper” / “Mono”** wordmark plus two rows of five shallow grip dimples.
+- Push-out slot near the top short edge of the cover plate: sized so it only exposes/pushes the device's top bezel strip and remains clear of the active display in both cover orientations.
 - Support-free, plate-down FDM printing.
 
 **Out of scope / notes**
@@ -63,6 +64,7 @@ Preview images are standard OpenSCAD renders produced from `v2/preview.scad`, wh
 | Flat front/back faces (official STL) | `60 × 100 mm` |
 | Front panel | `59 × 99 mm`, `4-R3` corners |
 | Active display area | `50.84 × 86.4 mm` |
+| Active display offset | `4.89 mm` from the device bottom body edge (large top bezel: `9.71 mm`) |
 
 Official STL coordinates were used for control, microSD, LED/mic, button, and USB-C locations.
 
@@ -91,6 +93,7 @@ Official STL coordinates were used for control, microSD, LED/mic, button, and US
 | Corner-relief slits | Removed; the partial lip provides the removal flex |
 | Grip dimples | 10 total: 2 rows × 5; spherical `R2.5`, `0.5 mm` deep (`3.0 mm` surface diameter) |
 | Grip dot centers | X: `-16, -8, 0, +8, +16 mm`; Y: `±33 mm` from cover center |
+| Push-out slot | `18 × 2.5 mm` rounded through-slot in the cover plate, centered X `32.4 mm`, Y `100.75 mm` (spans Y `99.5–102.0 mm`); `≥1.49 mm` clear of the active display when flipped, `0.40 mm` inside the device face edge, `1.2 mm` clear of the top wall |
 | Wordmark | “Paper” / “Mono” on two centered lines, Pacifico Regular, `53.0 × 45.82 mm` |
 | Wordmark depth | `0.5 mm` deboss |
 | Print-ready STL | `v2/paper_mono_lite_case.stl` |
@@ -110,6 +113,7 @@ The cover remains reversible even though the retention lip is asymmetric. The co
 - The top lead-in chamfer is `0.60 mm`.
 - Inner/outer wall order helps the 45° lip chamfer start cleanly from the wall.
 - The grip dimples are `0.5 mm` deep and print as short bridges.
+- The push-out slot is a vertical through-cut in the plate and needs no support.
 - Main tuning parameters are at the top of `v2/paper_mono_lite_case.scad`:
   - `side_clearance` (`0.30 mm` default)
   - `depth_clearance` (`0.35 mm` default; clears the device R0.5 edge fillet)
@@ -198,6 +202,7 @@ openscad -o v2/preview_front.png -D preview_scene=2 \
 - Lip presence was verified on the full bottom short edge, both rounded bottom corner wraps, and the top-left/top-right corner clips; lip absence was verified on the top edge between the corner clips and on both long edges between the corner wraps and clips.
 - The full-width 45° underside lip chamfer was sampled at the wall root, the face-edge line (0.35 mm above the device face), and the inner edge on the short-edge lip and corner clips; the top lead-in chamfer was sampled as well. No horizontal underside lip shelf remains.
 - The lip plane was checked against the device's `R0.5` face-edge fillet from the official STL; at `0.35 mm` axial clearance the minimum fillet clearance is about `0.10 mm` (positive, no interference).
+- Push-out slot verified as a clean through-opening in the plate, entirely outside the active display footprint in both orientations: `6.31 mm` clear with the device in the reading orientation and `1.49 mm` clear when flipped onto the cover's front.
 - STL and all preview images were regenerated with standard OpenSCAD 2021.01 by running `v2/render_previews.sh` successfully.
 - Fit is derived from M5Stack's published dimensions and official device STL; a physical test print has not yet been performed.
 - Preview renders use the simplified device proxy and visualization-only wordmark tint in `v2/preview.scad`; neither is included in the printable model.

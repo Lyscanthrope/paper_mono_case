@@ -16,6 +16,9 @@
  *   - corner-relief slits removed; the partial lip provides the flex relief
  *   - large debossed two-line cursive wordmark ("Paper" over "Mono") on the
  *     exterior plate, framed by two rows of five circular grip dimples
+ *   - rounded push-out slot near the top short edge of the cover plate:
+ *     aligned with the device top bezel, never the active display; stays
+ *     clear of the screen when the cover is flipped onto the front
  *
  * The wordmark is defined upright for the protective/screen-covering
  * orientation (the visible front cover). When the cover is flipped onto the
@@ -127,6 +130,16 @@ grip_dot_dy = [-33, 33];
 
 // Large debossed two-line cursive wordmark on the exterior plate.
 wordmark_depth = 0.5;
+
+// Push-out slot in the cover plate near the top short edge. The device's
+// active display starts 4.89 mm from its bottom body edge, so near the top
+// short edge the worst-case (flipped) bezel strip is 4.39 mm to the face edge.
+// This slot stays inside that strip: 1.49 mm clear of the active area when
+// flipped, 0.40 mm inside the device face edge, and 1.2 mm clear of the top wall.
+push_slot_w = 18.0;
+push_slot_h = 2.5;
+push_slot_y = 100.75; // center from cover bottom; slot spans Y 99.5..102.0 mm
+push_slot_r = 1.25;
 
 // ---------------------------------------------------------------------------
 // Derived dimensions
@@ -375,6 +388,13 @@ module grip_dots_cut() {
                 sphere(r = grip_dot_r, $fn = 28);
 }
 
+// Rounded push-out slot through the cover plate near the top short edge.
+module push_slot_cut() {
+    translate([W / 2, push_slot_y, -0.05])
+        linear_extrude(height = cover_t + 0.1)
+            rrect(push_slot_w, push_slot_h, push_slot_r);
+}
+
 // Two-line cursive "Paper" / "Mono" wordmark. wordmark_* polygons are
 // defined in design coordinates (u = right, v = up), centered on the cover.
 module wordmark_2d() {
@@ -443,6 +463,7 @@ module paper_mono_lite_cover() {
         }
         device_cutouts();
         grip_dots_cut();
+        push_slot_cut();
         wordmark_cut();
     }
 }
